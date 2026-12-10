@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="Geislinger Games — independent games, built with intent. Discover our upcoming and released games.">
+  <title>Geislinger Games — Worlds Worth Exploring</title>
+  <style>
+    /* =========================================================
+       GEISLINGER GAMES — DESIGN SYSTEM
+       Most visual controls are mapped from CONFIG in JavaScript.
+       ========================================================= */
+    :root {
+      --bg: #101113;
+      --surface: #17191c;
+      --surface-2: #202328;
+      --card: #1b1e22;
+      --text: #f3f3f0;
+      --muted: #9a9da3;
+      --accent: #d4b477;
+      --line: rgba(255,255,255,.12);
+      --radius: 7px;
+      --header-alpha: .84;
+      --content: 1320px;
+      --gutter: clamp(20px, 5vw, 76px);
+      --ease: cubic-bezier(.2,.72,.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    body.modal-open { overflow: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 4px;
+    }
+    .container { width: min(var(--content), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 11px; color: var(--accent);
+      font-size: .65rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+    .section { padding-block: clamp(78px, 9vw, 128px); }
+    .section-heading {
+      display: flex; justify-content: space-between; align-items: end; gap: 30px;
+      margin-bottom: 36px;
+    }
+    .section-heading h2 {
+      margin: 13px 0 0; font-size: clamp(2.2rem, 5vw, 4.1rem);
+      letter-spacing: -.065em; line-height: 1; font-weight: 650;
+    }
+    .section-heading p { max-width: 390px; margin: 0; color: var(--muted); font-size: .88rem; }
+
+    /* Header and navigation */
+    .site-header {
+      position: fixed; z-index: 50; inset: 0 0 auto; height: 82px;
+      background: rgba(16,17,19,var(--header-alpha)); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,.08); transition: background .25s ease;
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-width: max-content; }
+    .brand-mark {
+      width: 37px; height: 37px; display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,.48); color: var(--accent);
+      font-size: .77rem; font-weight: 900; letter-spacing: -.08em;
+    }
+    .brand-copy { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-copy strong { font-size: .82rem; font-weight: 850; letter-spacing: .13em; }
+    .brand-copy small { margin-top: 5px; color: #85888e; font-size: .52rem; letter-spacing: .22em; }
+    .brand-image { width: 42px; height: 42px; object-fit: contain; }
+    .main-nav { display: flex; align-items: center; gap: clamp(19px, 3vw, 42px); }
+    .main-nav a {
+      position: relative; color: #b8bbc0; font-size: .72rem; font-weight: 750;
+      letter-spacing: .08em; text-transform: uppercase; transition: color .2s ease;
+    }
+    .main-nav a::after {
+      content: ""; position: absolute; left: 0; right: 100%; bottom: -9px;
+      height: 1px; background: var(--accent); transition: right .25s ease;
+    }
+    .main-nav a:hover { color: #fff; }
+    .main-nav a:hover::after { right: 0; }
+    .nav-cta { border: 1px solid rgba(255,255,255,.28); padding: 11px 15px; }
+    .nav-cta::after { display: none; }
+    .menu-toggle {
+      display: none; width: 43px; height: 43px; background: transparent;
+      border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+    }
+    .menu-toggle span, .menu-toggle::before, .menu-toggle::after {
+      content: ""; display: block; width: 17px; height: 1px; margin: 5px auto;
+      background: #eee; transition: transform .2s ease;
+    }
+
+    /* Announcement */
+    .announcement {
+      position: relative; z-index: 3; display: none; margin-top: 82px;
+      padding: 10px var(--gutter); background: #25231f; border-bottom: 1px solid rgba(212,180,119,.22);
+      color: #e3d7bd; text-align: center; font-size: .72rem; letter-spacing: .035em;
+    }
+    .announcement.visible { display: block; }
+
+    /* Hero */
+    .hero {
+      min-height: min(850px, 100svh); position: relative; display: flex; align-items: end;
+      overflow: hidden; padding-top: 82px; isolation: isolate;
+      background: #17191c;
+    }
+    .hero-media, .hero-shade { position: absolute; inset: 0; z-index: -2; }
+    .hero-media { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .hero-shade {
+      z-index: -1;
+      background: linear-gradient(90deg, rgba(8,9,11,.94) 0%, rgba(8,9,11,.73) 42%, rgba(8,9,11,.12) 100%),
+                  linear-gradient(0deg, rgba(8,9,11,.96) 0%, transparent 62%);
+    }
+    .hero-content { width: 100%; padding-block: 130px 105px; }
+    .hero-kicker { color: var(--accent); font-size: .68rem; font-weight: 850; letter-spacing: .22em; text-transform: uppercase; }
+    .hero h1 {
+      max-width: 850px; margin: 22px 0 20px; font-size: clamp(3.4rem, 8vw, 7.5rem);
+      line-height: .91; letter-spacing: -.075em; font-weight: 780; text-wrap: balance;
+    }
+    .hero h1 .accent { color: var(--accent); }
+    .hero-subtitle { max-width: 560px; margin: 0; color: #c0c1c3; font-size: clamp(.98rem, 1.6vw, 1.15rem); line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 34px; }
+    .button {
+      min-height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 0 19px; border: 1px solid var(--accent); border-radius: var(--radius);
+      background: var(--accent); color: #171717; font-size: .69rem; font-weight: 900;
+      letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+      transition: transform .22s var(--ease), background .22s ease, border-color .22s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #e5c995; border-color: #e5c995; }
+    .button.secondary { background: rgba(12,13,15,.3); border-color: rgba(255,255,255,.48); color: #f1f1f1; }
+    .button.secondary:hover { background: rgba(255,255,255,.12); border-color: #fff; }
+    .button .arrow { font-size: 1rem; }
+    .hero-meta {
+      display: flex; align-items: center; gap: 19px; margin-top: 53px;
+      color: #a4a5a8; font-size: .65rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+    }
+    .hero-meta span + span::before { content: ""; display: inline-block; width: 24px; height: 1px; margin: 0 19px 3px 0; background: #777; }
+
+    /* Ticker */
+    .ticker { overflow: hidden; border-block: 1px solid var(--line); background: #141619; }
+    .ticker-inner { display: flex; justify-content: space-between; gap: 25px; padding-block: 17px; }
+    .ticker span { color: #92969d; font-size: .62rem; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; white-space: nowrap; }
+    .ticker span::before { content: "✳"; margin-right: 11px; color: var(--accent); }
+
+    /* Featured game */
+    .feature-wrap { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .feature-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .54; }
+    .feature-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,16,18,.97), rgba(15,16,18,.73) 52%, rgba(15,16,18,.1)); }
+    .feature-content { position: relative; min-height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(30px, 6vw, 75px); }
+    .feature-content h3 { margin: 16px 0 12px; max-width: 700px; font-size: clamp(2.2rem, 5.5vw, 4.7rem); line-height: .98; letter-spacing: -.065em; }
+    .feature-content p { max-width: 500px; margin: 0; color: #b8bbc0; font-size: .9rem; }
+    .feature-content .button { margin-top: 26px; }
+    .feature-placeholder { display: none; }
+
+    /* Games library */
+    .library-section { background: var(--surface); border-block: 1px solid rgba(255,255,255,.06); }
+    .library-tools { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 27px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-button {
+      padding: 9px 13px; background: transparent; color: #9ea1a6;
+      border: 1px solid var(--line); border-radius: 99px; cursor: pointer;
+      font-size: .65rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+      transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .filter-button:hover, .filter-button[aria-pressed="true"] { color: #151515; background: var(--accent); border-color: var(--accent); }
+    .library-search {
+      display: flex; align-items: center; gap: 10px; width: min(100%, 285px);
+      padding: 0 13px; min-height: 42px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: #141619; color: #999;
+    }
+    .library-search svg { flex: 0 0 auto; }
+    .library-search input { min-width: 0; width: 100%; background: transparent; border: 0; outline: 0; color: var(--text); font-size: .76rem; }
+    .library-search input::placeholder { color: #777b81; }
+    .library-select {
+      min-height: 42px; padding: 0 34px 0 12px; color: #bbb; background: #141619;
+      border: 1px solid var(--line); border-radius: var(--radius); font-size: .72rem;
+    }
+    .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 17px; }
+    .game-card {
+      min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); cursor: pointer; text-align: left; padding: 0;
+      transition: transform .28s var(--ease), border-color .28s ease, box-shadow .28s ease;
+    }
+    .game-card:hover { transform: translateY(-5px); border-color: rgba(212,180,119,.58); box-shadow: 0 15px 38px rgba(0,0,0,.24); }
+    .game-art { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #292c30; }
+    .game-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .55s var(--ease), opacity .3s ease; }
+    .game-card:hover .game-art img { transform: scale(1.045); }
+    .game-art::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(0deg, rgba(0,0,0,.72), transparent); pointer-events: none; }
+    .game-badge {
+      position: absolute; z-index: 1; top: 12px; left: 12px; padding: 6px 8px;
+      background: rgba(12,13,15,.82); border: 1px solid rgba(255,255,255,.19);
+      color: #eee; font-size: .55rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .game-art-title { position: absolute; z-index: 1; left: 15px; right: 15px; bottom: 14px; color: #fff; font-size: 1.2rem; font-weight: 850; line-height: 1.05; letter-spacing: -.04em; text-shadow: 0 2px 12px #000; }
+    .game-info { padding: 15px 15px 16px; }
+    .game-meta { display: flex; justify-content: space-between; gap: 8px; color: #8e9298; font-size: .6rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .game-info h3 { margin: 9px 0 6px; font-size: 1rem; letter-spacing: -.025em; }
+    .game-info p { min-height: 42px; margin: 0; color: #999da3; font-size: .72rem; line-height: 1.55; }
+    .game-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .game-card-footer span { color: #aaa; font-size: .59rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .game-card-footer b { color: var(--accent); font-size: .72rem; font-weight: 800; }
+    .no-results { grid-column: 1 / -1; padding: 60px 20px; text-align: center; border: 1px dashed var(--line); color: var(--muted); }
+    .no-results strong { display: block; color: var(--text); margin-bottom: 8px; }
+
+    /* News */
+    .news-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+    .news-card { display: flex; flex-direction: column; min-height: 220px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .news-date { color: var(--accent); font-size: .6rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .news-card h3 { margin: 20px 0 9px; font-size: 1.12rem; line-height: 1.25; letter-spacing: -.025em; }
+    .news-card p { margin: 0; color: #989ca2; font-size: .77rem; line-height: 1.7; }
+    .news-card a { display: inline-flex; gap: 9px; margin-top: auto; padding-top: 22px; color: #ddd; font-size: .62rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .news-card a:hover { color: var(--accent); }
+
+    /* About and contact */
+    .about-section { background: #141619; border-block: 1px solid var(--line); }
+    .about-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(45px, 9vw, 130px); align-items: start; }
+    .about-layout h2, .contact-layout h2 { margin: 15px 0 0; font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: .99; letter-spacing: -.065em; }
+    .about-copy { max-width: 470px; }
+    .about-body { color: #a3a6ab; font-size: .93rem; line-height: 1.95; }
+    .about-body p { margin: 0 0 20px; }
+    .about-points { display: grid; grid-template-columns: repeat(2,1fr); gap: 0 24px; margin-top: 34px; border-top: 1px solid var(--line); }
+    .about-point { padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .about-point strong { display: block; color: #e3e3e3; font-size: .78rem; }
+    .about-point span { display: block; margin-top: 5px; color: #858990; font-size: .7rem; }
+    .contact-layout { display: grid; grid-template-columns: 1fr .75fr; gap: 60px; align-items: end; }
+    .contact-layout p { max-width: 500px; color: var(--muted); font-size: .88rem; }
+    .contact-details { border-top: 1px solid var(--line); }
+    .contact-row { display: flex; justify-content: space-between; gap: 16px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .contact-row span { color: #858990; font-size: .63rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .contact-row a { color: #e3e3e3; font-size: .78rem; overflow-wrap: anywhere; }
+    .socials { display: flex; flex-wrap: wrap; gap: 13px; justify-content: end; }
+    .socials a:hover { color: var(--accent); }
+
+    /* Footer */
+    .site-footer { padding-top: 34px; background: #0b0c0e; border-top: 1px solid var(--line); }
+    .footer-main { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-bottom: 30px; }
+    .footer-parent { margin: 11px 0 0; color: #74787f; font-size: .68rem; }
+    .footer-parent a { color: #c2c4c7; }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 24px; }
+    .footer-nav a { color: #999da3; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .footer-nav a:hover { color: #fff; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-block: 16px; border-top: 1px solid rgba(255,255,255,.08); color: #676b71; font-size: .62rem; }
+
+    /* Detail dialog */
+    .detail-backdrop {
+      position: fixed; z-index: 100; inset: 0; display: none; place-items: center;
+      padding: 22px; background: rgba(0,0,0,.78); backdrop-filter: blur(9px);
+    }
+    .detail-backdrop.open { display: grid; }
+    .detail-dialog {
+      position: relative; width: min(1050px, 100%); max-height: min(92svh, 900px);
+      overflow: auto; background: #17191c; border: 1px solid rgba(255,255,255,.18);
+      border-radius: var(--radius); box-shadow: 0 30px 100px rgba(0,0,0,.65);
+      animation: dialog-in .24s var(--ease) both;
+    }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+    .detail-close {
+      position: sticky; float: right; top: 12px; z-index: 4; margin: 12px 12px -54px 0;
+      width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.25); border-radius: 50%;
+      background: rgba(10,11,13,.75); color: #fff; font-size: 1.3rem;
+    }
+    .detail-hero { position: relative; min-height: 330px; display: flex; align-items: end; overflow: hidden; background: #24272b; }
+    .detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .detail-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,rgba(10,11,13,.98),rgba(10,11,13,.05) 95%); }
+    .detail-title-wrap { position: relative; z-index: 1; padding: 35px; }
+    .detail-title-wrap .eyebrow { color: var(--detail-accent, var(--accent)); }
+    .detail-title-wrap h2 { margin: 12px 0 0; font-size: clamp(2.4rem, 6vw, 4.8rem); line-height: .95; letter-spacing: -.07em; }
+    .detail-body { padding: clamp(24px, 4vw, 42px); }
+    .detail-summary { max-width: 780px; color: #b5b8bd; font-size: .95rem; line-height: 1.8; }
+    .detail-columns { display: grid; grid-template-columns: 1.2fr .8fr; gap: 35px; margin-top: 28px; }
+    .detail-description { color: #9da1a7; font-size: .83rem; line-height: 1.85; }
+    .detail-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 20px; border-top: 1px solid var(--line); }
+    .fact { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .fact span { display: block; color: #777d84; font-size: .57rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .fact strong { display: block; margin-top: 4px; color: #e3e4e5; font-size: .75rem; font-weight: 650; }
+    .gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 27px; }
+    .gallery img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 1px solid var(--line); border-radius: 3px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .detail-actions a { display: inline-flex; align-items: center; min-height: 43px; padding: 0 15px; border: 1px solid var(--line); border-radius: var(--radius); color: #ddd; font-size: .65rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .detail-actions a:hover { border-color: var(--accent); color: var(--accent); }
+    .trailer-frame { width: 100%; aspect-ratio: 16/9; margin-top: 25px; border: 0; background: #08090a; }
+    .modal-label { color: #777d84; font-size: .62rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-top: 30px; }
+
+    /* Reveal and responsive behavior */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.visible { opacity: 1; transform: none; }
+    .hidden-section { display: none !important; }
+    @media (max-width: 1000px) {
+      .game-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .ticker-inner { overflow: hidden; }
+      .ticker span:nth-child(4) { display: none; }
+    }
+    @media (max-width: 760px) {
+      .site-header { height: 72px; }
+      .announcement { margin-top: 72px; }
+      .nav-inner { gap: 15px; }
+      .menu-toggle { display: block; }
+      .main-nav {
+        position: absolute; top: 72px; left: 0; right: 0; display: none; flex-direction: column;
+        align-items: stretch; gap: 0; padding: 9px var(--gutter) 20px;
+        background: rgba(15,16,18,.98); border-bottom: 1px solid var(--line);
+      }
+      .main-nav.open { display: flex; }
+      .main-nav a { padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+      .main-nav .nav-cta { margin-top: 12px; padding: 13px; text-align: center; border: 1px solid var(--line); }
+      .hero { min-height: 760px; min-height: min(820px, 100svh); padding-top: 72px; }
+      .hero-shade { background: linear-gradient(90deg,rgba(8,9,11,.88),rgba(8,9,11,.42)),linear-gradient(0deg,rgba(8,9,11,.98),transparent 80%); }
+      .hero-content { padding-block: 130px 65px; }
+      .hero h1 { font-size: clamp(3.25rem, 12vw, 5.6rem); }
+      .hero-meta { flex-wrap: wrap; gap: 10px; margin-top: 38px; }
+      .hero-meta span + span::before { margin-right: 10px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 18px; }
+      .library-tools { align-items: stretch; flex-direction: column; }
+      .library-search { width: 100%; }
+      .library-select { width: 100%; }
+      .game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+      .game-info { padding: 12px; }
+      .game-info h3 { font-size: .9rem; }
+      .game-info p { font-size: .68rem; }
+      .news-grid { grid-template-columns: 1fr; }
+      .about-layout, .contact-layout { grid-template-columns: 1fr; gap: 32px; }
+      .contact-details { max-width: 600px; }
+      .socials { justify-content: flex-start; }
+      .footer-main { align-items: flex-start; flex-direction: column; }
+      .detail-columns { grid-template-columns: 1fr; gap: 15px; }
+      .detail-hero { min-height: 270px; }
+      .detail-title-wrap { padding: 25px; }
+    }
+    @media (max-width: 420px) {
+      :root { --gutter: 19px; }
+      .brand-copy strong { font-size: .72rem; }
+      .brand-copy small { font-size: .48rem; }
+      .hero h1 { font-size: 3.15rem; }
+      .hero-actions { align-items: stretch; flex-direction: column; max-width: 290px; }
+      .hero-actions .button { width: 100%; }
+      .ticker-inner { justify-content: flex-start; }
+      .ticker span:nth-child(3) { display: none; }
+      .game-grid { gap: 9px; }
+      .game-badge { top: 8px; left: 8px; padding: 5px 6px; font-size: .48rem; }
+      .game-art-title { left: 10px; right: 10px; bottom: 10px; font-size: 1rem; }
+      .game-info p { min-height: 56px; }
+      .game-meta { font-size: .52rem; }
+      .about-points { grid-template-columns: 1fr; }
+      .footer-nav { gap: 14px; }
+      .footer-bottom { flex-direction: column; gap: 7px; }
+      .detail-backdrop { padding: 0; }
+      .detail-dialog { width: 100%; max-height: 100svh; height: 100%; border-radius: 0; }
+      .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="Geislinger Games home">
+        <span class="brand-mark" id="brand-mark" aria-hidden="true">GG</span>
+        <img class="brand-image" id="brand-image" alt="" hidden>
+        <span class="brand-copy"><strong id="company-name">GEISLINGER GAMES</strong><small>GAMES · STORIES · WORLDS</small></span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span></button>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation"></nav>
+    </div>
+  </header>
+
+  <div class="announcement" id="announcement" role="status"></div>
+
+  <main>
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <img class="hero-media" id="hero-background" alt="" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="container hero-content">
+        <div class="hero-kicker" id="hero-kicker">INDEPENDENT GAME DEVELOPMENT & PUBLISHING</div>
+        <h1 id="hero-title">Worlds worth<br><span class="accent">getting lost in.</span></h1>
+        <p class="hero-subtitle" id="hero-subtitle">We build original games, unforgettable experiences and places players want to return to.</p>
+        <div class="hero-actions">
+          <a class="button" id="hero-primary" href="#games">EXPLORE OUR GAMES <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="button secondary" id="hero-secondary" href="#about">MEET THE STUDIO <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-meta"><span>Original worlds</span><span>Independent spirit</span><span>Built to play</span></div>
+      </div>
+    </section>
+
+    <div class="ticker" id="ticker-section">
+      <div class="container ticker-inner">
+        <span>Original ideas</span><span>Player-first experiences</span><span>Built with purpose</span><span>Always in development</span>
+      </div>
+    </div>
+
+    <section class="section" id="featured-section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="eyebrow">In the spotlight</span><h2>Featured project</h2></div>
+          <p>A closer look at a selected title from the Geislinger Games catalogue.</p>
+        </div>
+        <div class="feature-wrap reveal" id="featured-game"></div>
+      </div>
+    </section>
+
+    <section class="section library-section" id="games">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="eyebrow">The catalogue</span><h2>Our games</h2></div>
+          <p>Discover the projects we're building and the worlds we're preparing to share.</p>
+        </div>
+        <div class="library-tools reveal">
+          <div class="filter-row" id="status-filters" aria-label="Filter games by status"></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <label class="library-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input id="game-search" type="search" placeholder="Search games..." aria-label="Search games">
+            </label>
+            <select class="library-select" id="genre-filter" aria-label="Filter by genre"><option value="all">All genres</option></select>
+            <select class="library-select" id="sort-games" aria-label="Sort games">
+              <option value="featured">Featured first</option><option value="az">Name A–Z</option><option value="newest">Release date</option>
+            </select>
+          </div>
+        </div>
+        <div class="game-grid" id="game-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="news-section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="eyebrow">From the studio</span><h2>Latest news</h2></div>
+          <p>Updates, announcements and notes from across our growing catalogue.</p>
+        </div>
+        <div class="news-grid" id="news-grid"></div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="container about-layout">
+        <div class="about-copy reveal">
+          <span class="eyebrow">Who we are</span>
+          <h2>Independent games.<br>Distinct worlds.</h2>
+        </div>
+        <div class="about-body reveal">
+          <p id="company-description">Geislinger Games is a game development and publishing division focused on creating original interactive entertainment. We bring ideas to life through thoughtful design, distinctive worlds and experiences made for players.</p>
+          <p>We believe every game should have its own identity. From early concepts to finished releases, our goal is to build projects with character, care and a clear point of view.</p>
+          <div class="about-points">
+            <div class="about-point"><strong>Original concepts</strong><span>New ideas with a point of view.</span></div>
+            <div class="about-point"><strong>Player-focused</strong><span>Experiences made around play.</span></div>
+            <div class="about-point"><strong>Independent creativity</strong><span>Room for every project to be itself.</span></div>
+            <div class="about-point"><strong>Built for the long term</strong><span>Supporting games beyond launch.</span></div>
+          </div>
+          <p class="footer-parent" id="parent-company-line"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container contact-layout">
+        <div class="reveal">
+          <span class="eyebrow">Contact</span>
+          <h2>Let's make<br>something memorable.</h2>
+          <p>For publishing enquiries, business opportunities or general questions, get in touch with the Geislinger Games team.</p>
+        </div>
+        <div class="contact-details reveal">
+          <div class="contact-row"><span>Business enquiries</span><a id="contact-email" href="mailto:">Contact details to be announced</a></div>
+          <div class="contact-row"><span>Social channels</span><div class="socials" id="social-links"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div>
+        <a class="brand" href="#home">
+          <span class="brand-mark" id="footer-mark">GG</span>
+          <span class="brand-copy"><strong id="footer-company">GEISLINGER GAMES</strong><small>GAMES · STORIES · WORLDS</small></span>
+        </a>
+        <p class="footer-parent" id="footer-parent"></p>
+      </div>
+      <nav class="footer-nav" id="footer-nav" aria-label="Footer navigation"></nav>
+    </div>
+    <div class="container footer-bottom">
+      <span id="copyright"></span><span id="footer-tagline">Worlds worth exploring.</span>
+    </div>
+  </footer>
+
+  <!-- Accessible game detail view. Content is populated from CONFIG. -->
+  <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true">
+    <section class="detail-dialog" id="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1">
+      <button class="detail-close" id="detail-close" type="button" aria-label="Close game details">×</button>
+      <div id="detail-content"></div>
+    </section>
+  </div>
+
+  <script>
+    /* =====================================================================
+       GEISLINGER GAMES — MASTER CONFIGURATION
+       Edit this object to manage the entire site.
+       - Add or remove games in games[]; the catalogue and filters update.
+       - Set homepage sections to false to hide them.
+       - Replace placeholder image URLs with your own artwork when available.
+       - Store links and official URLs are optional; empty values are omitted.
+       ===================================================================== */
+    const CONFIG = {
+      /* COMPANY SETTINGS */
+      company: {
+        name: "Geislinger Games",
+        tagline: "Worlds worth exploring.",
+        description: "Geislinger Games is a game development and publishing division focused on creating original interactive entertainment. We bring ideas to life through thoughtful design, distinctive worlds and experiences made for players.",
+        logoText: "GG",
+        logoImageUrl: "", // Optional company logo image URL.
+        faviconUrl: "", // Optional favicon URL.
+        contactEmail: "", // Add an official contact email.
+        copyrightText: "All rights reserved.",
+        socialLinks: [
+          // Example: { name: "Instagram", url: "https://instagram.com/yourstudio" }
+        ],
+        parentCompanyName: "Geislinger Industries",
+        parentCompanyUrl: "" // Optional parent-company website URL.
+      },
+
+      /* APPEARANCE SETTINGS */
+      appearance: {
+        primaryBackground: "#101113",
+        secondaryBackground: "#17191c",
+        cardBackground: "#1b1e22",
+        primaryText: "#f3f3f0",
+        secondaryText: "#9a9da3",
+        accentColor: "#d4b477",
+        borderColor: "rgba(255,255,255,.12)",
+        fontFamily: 'Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        borderRadius: "7px",
+        animationIntensity: 1, // 0 = subtle/off, 1 = standard, 2 = stronger.
+        headerTransparency: 0.84, // 0 to 1.
+        enableAnimations: true,
+        sections: {
+          announcement: true,
+          ticker: true,
+          featuredGame: true,
+          gameLibrary: true,
+          news: true,
+          about: true,
+          contact: true
+        }
+      },
+
+      /* NAVIGATION SETTINGS */
+      navigation: {
+        mobileBehavior: "collapse", // "collapse" is the responsive dropdown menu.
+        links: [
+          { label: "Home", destination: "#home" },
+          { label: "Games", destination: "#games" },
+          { label: "News", destination: "#news-section" },
+          { label: "About", destination: "#about" },
+          { label: "Contact", destination: "#contact", style: "button" }
+        ]
+      },
+
+      /* HOMEPAGE SETTINGS */
+      homepage: {
+        heroKicker: "Independent game development & publishing",
+        heroHeadline: "Worlds worth<br><span class='accent'>getting lost in.</span>",
+        heroSubtitle: "We build original games, unforgettable experiences and places players want to return to.",
+        heroBackgroundImage: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2200&q=85",
+        heroBackgroundVideo: "", // Optional MP4 URL; if set, a video element is created.
+        heroLogoImage: "",
+        primaryButton: { text: "Explore our games", destination: "#games" },
+        secondaryButton: { text: "Meet the studio", destination: "#about" },
+        featuredGameId: "project-01",
+        announcement: "", // Example: "Our next project is in development — follow along for updates."
+      },
+
+      /* LATEST NEWS — fully editable */
+      news: [
+        {
+          date: "Studio update",
+          title: "A new chapter begins.",
+          description: "Geislinger Games is building its first collection of original projects. More details will be shared as each title takes shape.",
+          linkText: "Explore the catalogue",
+          linkUrl: "#games"
+        },
+        {
+          date: "In development",
+          title: "Ideas are becoming worlds.",
+          description: "Our projects are at different stages of development. Follow the catalogue for future announcements and updates.",
+          linkText: "Our games",
+          linkUrl: "#games"
+        },
+        {
+          date: "Company news",
+          title: "Built for the long game.",
+          description: "We're creating a foundation for a growing publisher, with every game designed to have its own identity.",
+          linkText: "About the studio",
+          linkUrl: "#about"
+        }
+      ],
+
+      /* GAME CATALOGUE
+         Status values: "Coming Soon", "In Development", "Early Access", "Released".
+         Set featured: true to mark a title. Use a unique id for every game.
+         The four entries below are clearly identified as placeholders.
+      */
+      games: [
+        {
+          id: "project-01",
+          title: "Project: Northstar",
+          shortDescription: "A cinematic adventure across a frontier shaped by mystery.",
+          fullDescription: "Project: Northstar is a placeholder concept entry for a future Geislinger Games release. This space is ready for a proper synopsis, world description, gameplay details and development updates when the project is announced.",
+          coverImage: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=85",
+          heroBackgroundImage: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1800&q=85",
+          logoImage: "",
+          screenshotGallery: [
+            "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=80",
+            "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=80",
+            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=80"
+          ],
+          trailerUrl: "",
+          releaseDate: "To be announced",
+          releaseStatus: "In Development",
+          genre: "Adventure",
+          developer: "Geislinger Games",
+          publisher: "Geislinger Games",
+          platforms: ["PC"],
+          storeLinks: [],
+          officialWebsite: "",
+          ageRating: "Not yet rated",
+          price: "TBA",
+          discount: "",
+          featured: true,
+          comingSoon: false,
+          inDevelopment: true,
+          earlyAccess: false,
+          accentColor: "#b8a17b",
+          systemRequirements: {
+            minimum: "To be announced",
+            recommended: "To be announced"
+          },
+          placeholder: true
+        },
+        {
+          id: "project-02",
+          title: "Project: Afterlight",
+          shortDescription: "A story-driven experience set against a world in transition.",
+          fullDescription: "Project: Afterlight is a placeholder listing reserved for a future game. Replace this text with the official story, gameplay overview, features and other details when the title is ready to reveal.",
+          coverImage: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85",
+          heroBackgroundImage: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1800&q=85",
+          logoImage: "",
+          screenshotGallery: [
+            "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=80",
+            "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=80"
+          ],
+          trailerUrl: "",
+          releaseDate: "To be announced",
+          releaseStatus: "Coming Soon",
+          genre: "Narrative",
+          developer: "Geislinger Games",
+          publisher: "Geislinger Games",
+          platforms: ["PC", "Console"],
+          storeLinks: [],
+          officialWebsite: "",
+          ageRating: "Not yet rated",
+          price: "TBA",
+          discount: "",
+          featured: false,
+          comingSoon: true,
+          inDevelopment: false,
+          earlyAccess: false,
+          accentColor: "#c19d76",
+          systemRequirements: { minimum: "To be announced", recommended: "To be announced" },
+          placeholder: true
+        },
+        {
+          id: "project-03",
+          title: "Project: Overdrive",
+          shortDescription: "High-energy competition built around precision and progression.",
+          fullDescription: "Project: Overdrive is a placeholder game entry. Use this detail page to introduce its core loop, modes, progression systems, multiplayer features and release information once those details are confirmed.",
+          coverImage: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85",
+          heroBackgroundImage: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1800&q=85",
+          logoImage: "",
+          screenshotGallery: [
+            "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=80",
+            "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=80"
+          ],
+          trailerUrl: "",
+          releaseDate: "To be announced",
+          releaseStatus: "In Development",
+          genre: "Action",
+          developer: "Geislinger Games",
+          publisher: "Geislinger Games",
+          platforms: ["PC"],
+          storeLinks: [],
+          officialWebsite: "",
+          ageRating: "Not yet rated",
+          price: "TBA",
+          discount: "",
+          featured: false,
+          comingSoon: false,
+          inDevelopment: true,
+          earlyAccess: false,
+          accentColor: "#b77c69",
+          systemRequirements: { minimum: "To be announced", recommended: "To be announced" },
+          placeholder: true
+        },
+        {
+          id: "project-04",
+          title: "Project: Hollowpoint",
+          shortDescription: "A tense tactical world where every decision carries weight.",
+          fullDescription: "Project: Hollowpoint is a placeholder listing for a future project. Replace this description with confirmed setting, mechanics, supported modes, accessibility features and other official information.",
+          coverImage: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85",
+          heroBackgroundImage: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1800&q=85",
+          logoImage: "",
+          screenshotGallery: [
+            "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80",
+            "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=80"
+          ],
+          trailerUrl: "",
+          releaseDate: "To be announced",
+          releaseStatus: "Coming Soon",
+          genre: "Strategy",
+          developer: "Geislinger Games",
+          publisher: "Geislinger Games",
+          platforms: ["PC"],
+          storeLinks: [],
+          officialWebsite: "",
+          ageRating: "Not yet rated",
+          price: "TBA",
+          discount: "",
+          featured: false,
+          comingSoon: true,
+          inDevelopment: false,
+          earlyAccess: false,
+          accentColor: "#8d9a9e",
+          systemRequirements: { minimum: "To be announced", recommended: "To be announced" },
+          placeholder: true
+        }
+      ]
+    };
+
+    /* =========================
+       CONFIG-DRIVEN SITE ENGINE
+       ========================= */
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[c]);
+    const safeUrl = value => {
+      try {
+        const u = new URL(value, location.href);
+        return ["http:", "https:", "mailto:"].includes(u.protocol) ? u.href : "";
+      } catch { return ""; }
+    };
+    const isExternalHttp = value => {
+      try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
+    };
+    const statusText = game => game.releaseStatus || (
+      game.earlyAccess ? "Early Access" :
+      game.inDevelopment ? "In Development" :
+      game.comingSoon ? "Coming Soon" : "Coming Soon"
+    );
+    const state = { status: "all", genre: "all", search: "", sort: "featured", activeGame: null, previousFocus: null };
+
+    function applyAppearance() {
+      const a = CONFIG.appearance || {};
+      const root = document.documentElement;
+      const vars = {
+        "--bg": a.primaryBackground, "--surface": a.secondaryBackground,
+        "--card": a.cardBackground, "--text": a.primaryText,
+        "--muted": a.secondaryText, "--accent": a.accentColor,
+        "--line": a.borderColor, "--radius": a.borderRadius,
+        "--header-alpha": Math.max(0, Math.min(1, Number(a.headerTransparency ?? .84))),
+      };
+      Object.entries(vars).forEach(([key, value]) => { if (value !== undefined && value !== "") root.style.setProperty(key, value); });
+      if (a.fontFamily) document.body.style.fontFamily = a.fontFamily;
+      if (a.enableAnimations === false || Number(a.animationIntensity) === 0) {
+        document.documentElement.classList.add("no-motion");
+        const style = document.createElement("style");
+        style.textContent = ".reveal{opacity:1!important;transform:none!important;transition:none!important}*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}";
+        document.head.appendChild(style);
+      } else if (Number(a.animationIntensity) > 1) {
+        document.documentElement.style.setProperty("--ease", "cubic-bezier(.16,1,.3,1)");
+      }
+    }
+
+    function applySectionVisibility() {
+      const sections = CONFIG.appearance?.sections || {};
+      const mapping = {
+        announcement: "#announcement", ticker: "#ticker-section", featuredGame: "#featured-section",
+        gameLibrary: "#games", news: "#news-section", about: "#about", contact: "#contact"
+      };
+      Object.entries(mapping).forEach(([key, selector]) => {
+        if (sections[key] === false) $(selector)?.classList.add("hidden-section");
+      });
+    }
+
+    function renderBrand() {
+      const company = CONFIG.company;
+      document.title = `${company.name} — ${company.tagline}`;
+      $("#company-name").textContent = company.name.toUpperCase();
+      $("#footer-company").textContent = company.name.toUpperCase();
+      $("#brand-mark").textContent = company.logoText || "GG";
+      $("#footer-mark").textContent = company.logoText || "GG";
+      if (company.logoImageUrl) {
+        $("#brand-image").src = company.logoImageUrl;
+        $("#brand-image").hidden = false;
+        $("#brand-mark").hidden = true;
+      }
+      if (company.faviconUrl) {
+        const icon = document.createElement("link");
+        icon.rel = "icon"; icon.href = company.faviconUrl; document.head.appendChild(icon);
+      }
+      $("#company-description").textContent = company.description || "";
+      $("#footer-tagline").textContent = company.tagline || "";
+      $("#copyright").textContent = `© ${new Date().getFullYear()} ${company.name}. ${company.copyrightText || "All rights reserved."}`;
+      const parentText = company.parentCompanyName
+        ? `A division of ${company.parentCompanyName}${company.parentCompanyUrl && safeUrl(company.parentCompanyUrl) ? ` · <a href="${escapeHTML(safeUrl(company.parentCompanyUrl))}" target="_blank" rel="noopener noreferrer">Visit parent company ↗</a>` : ""}`
+        : "";
+      $("#parent-company-line").innerHTML = parentText;
+      $("#footer-parent").innerHTML = parentText;
+
+      const socialHost = $("#social-links");
+      socialHost.innerHTML = "";
+      (company.socialLinks || []).forEach(social => {
+        const url = safeUrl(social.url);
+        if (!social.name || !url || !isExternalHttp(url)) return;
+        const a = document.createElement("a");
+        a.href = url; a.textContent = social.name; a.target = "_blank"; a.rel = "noopener noreferrer";
+        socialHost.appendChild(a);
+      });
+      if (!socialHost.children.length) socialHost.textContent = "Coming soon";
+      if (company.contactEmail) {
+        $("#contact-email").textContent = company.contactEmail;
+        $("#contact-email").href = `mailto:${company.contactEmail}`;
+      } else {
+        $("#contact-email").textContent = "Contact details to be announced";
+        $("#contact-email").removeAttribute("href");
+      }
+    }
+
+    function renderNavigation() {
+      const nav = $("#main-nav");
+      const footer = $("#footer-nav");
+      nav.innerHTML = ""; footer.innerHTML = "";
+      (CONFIG.navigation.links || []).forEach(item => {
+        const destination = safeUrl(item.destination || "#");
+        if (!destination) return;
+        const isExternal = isExternalHttp(destination);
+        const link = document.createElement("a");
+        link.href = destination; link.textContent = item.label || "Link";
+        if (item.style === "button") link.classList.add("nav-cta");
+        if (isExternal) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        nav.appendChild(link);
+
+        const footLink = link.cloneNode(true);
+        footLink.classList.remove("nav-cta");
+        footer.appendChild(footLink);
+      });
+    }
+
+    function renderHomepage() {
+      const h = CONFIG.homepage;
+      $("#hero-kicker").textContent = h.heroKicker || "";
+      $("#hero-title").innerHTML = h.heroHeadline || "";
+      $("#hero-subtitle").textContent = h.heroSubtitle || "";
+      const heroImage = $("#hero-background");
+      if (h.heroBackgroundImage) heroImage.src = h.heroBackgroundImage;
+      const primary = $("#hero-primary"), secondary = $("#hero-secondary");
+      primary.innerHTML = `${escapeHTML(h.primaryButton?.text || "Explore games")} <span class="arrow" aria-hidden="true">↗</span>`;
+      primary.href = safeUrl(h.primaryButton?.destination || "#games") || "#games";
+      secondary.innerHTML = `${escapeHTML(h.secondaryButton?.text || "About us")} <span class="arrow" aria-hidden="true">→</span>`;
+      secondary.href = safeUrl(h.secondaryButton?.destination || "#about") || "#about";
+
+      const announcement = $("#announcement");
+      if (h.announcement && h.announcement.trim()) {
+        announcement.textContent = h.announcement;
+        announcement.classList.add("visible");
+      }
+      if (h.heroBackgroundVideo) {
+        const videoUrl = safeUrl(h.heroBackgroundVideo);
+        if (videoUrl) {
+          const video = document.createElement("video");
+          video.className = "hero-media"; video.autoplay = true; video.muted = true;
+          video.loop = true; video.playsInline = true; video.preload = "none";
+          const source = document.createElement("source");
+          source.src = videoUrl; source.type = "video/mp4"; video.appendChild(source);
+          heroImage.replaceWith(video);
+        }
+      }
+    }
+
+    function renderFeatured() {
+      const game = CONFIG.games.find(g => g.id === CONFIG.homepage.featuredGameId) || CONFIG.games.find(g => g.featured);
+      const host = $("#featured-game");
+      if (!game) {
+        host.innerHTML = '<div class="feature-content"><span class="eyebrow">Coming soon</span><h3>Our next world is taking shape.</h3><p>Check back for news from Geislinger Games.</p></div>';
+        return;
+      }
+      const image = game.heroBackgroundImage || game.coverImage || "";
+      host.innerHTML = `
+        ${image ? `<img class="feature-image" src="${escapeHTML(image)}" alt="" loading="lazy">` : ""}
+        <div class="feature-overlay"></div>
+        <div class="feature-content" style="--detail-accent:${escapeHTML(game.accentColor || "var(--accent)")}">
+          <span class="eyebrow">${escapeHTML(game.genre || "Featured title")} · ${escapeHTML(statusText(game))}</span>
+          <h3>${escapeHTML(game.title)}</h3>
+          <p>${escapeHTML(game.shortDescription || "")}</p>
+          <button class="button" type="button" data-open-game="${escapeHTML(game.id)}">DISCOVER THE GAME <span class="arrow" aria-hidden="true">↗</span></button>
+        </div>`;
+      $('[data-open-game]', host).addEventListener("click", () => openGame(game.id));
+    }
+
+    function renderFilters() {
+      const statuses = ["all", "Coming Soon", "In Development", "Early Access", "Released"];
+      const filterHost = $("#status-filters");
+      filterHost.innerHTML = statuses.map(status => `
+        <button type="button" class="filter-button" data-status="${escapeHTML(status)}"
+          aria-pressed="${state.status === status ? "true" : "false"}">${status === "all" ? "All games" : escapeHTML(status)}</button>
+      `).join("");
+      filterHost.addEventListener("click", event => {
+        const button = event.target.closest("[data-status]");
+        if (!button) return;
+        state.status = button.dataset.status;
+        updateFilterButtons(); renderGames();
+      });
+
+      const genres = [...new Set(CONFIG.games.map(g => g.genre).filter(Boolean))].sort();
+      $("#genre-filter").innerHTML = '<option value="all">All genres</option>' +
+        genres.map(genre => `<option value="${escapeHTML(genre)}">${escapeHTML(genre)}</option>`).join("");
+    }
+
+    function updateFilterButtons() {
+      $$("[data-status]", $("#status-filters")).forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.status === state.status));
+      });
+    }
+
+    function renderGames() {
+      let games = [...CONFIG.games];
+      if (state.status !== "all") games = games.filter(g => statusText(g).toLowerCase() === state.status.toLowerCase());
+      if (state.genre !== "all") games = games.filter(g => g.genre === state.genre);
+      if (state.search) {
+        const query = state.search.toLowerCase();
+        games = games.filter(g => [g.title, g.shortDescription, g.fullDescription, g.genre, g.releaseStatus, ...(g.platforms || [])]
+          .join(" ").toLowerCase().includes(query));
+      }
+      if (state.sort === "az") games.sort((a,b) => a.title.localeCompare(b.title));
+      if (state.sort === "newest") games.sort((a,b) => String(b.releaseDate).localeCompare(String(a.releaseDate)));
+      if (state.sort === "featured") games.sort((a,b) => Number(!!b.featured) - Number(!!a.featured));
+
+      const grid = $("#game-grid");
+      if (!games.length) {
+        grid.innerHTML = '<div class="no-results"><strong>No games found.</strong>Try a different search or adjust your filters.</div>';
+        return;
+      }
+      grid.innerHTML = games.map(game => {
+        const status = statusText(game);
+        const image = game.coverImage || game.heroBackgroundImage || "";
+        return `
+          <button class="game-card" type="button" data-open-game="${escapeHTML(game.id)}" aria-label="View details for ${escapeHTML(game.title)}">
+            <div class="game-art">
+              ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(game.title)} artwork" loading="lazy">` : ""}
+              <span class="game-badge">${escapeHTML(game.placeholder ? "Placeholder" : status)}</span>
+              <span class="game-art-title">${escapeHTML(game.title)}</span>
+            </div>
+            <div class="game-info">
+              <div class="game-meta"><span>${escapeHTML(game.genre || "Game")}</span><span>${escapeHTML((game.platforms || []).join(" · ") || "TBA")}</span></div>
+              <h3>${escapeHTML(game.title)}</h3>
+              <p>${escapeHTML(game.shortDescription || "")}</p>
+              <div class="game-card-footer"><span>${escapeHTML(status)}</span><b>VIEW DETAILS ↗</b></div>
+            </div>
+          </button>`;
+      }).join("");
+      $$("[data-open-game]", grid).forEach(button => button.addEventListener("click", () => openGame(button.dataset.openGame)));
+    }
+
+    function renderNews() {
+      const host = $("#news-grid");
+      const items = CONFIG.news || [];
+      if (!items.length) { $("#news-section").classList.add("hidden-section"); return; }
+      host.innerHTML = items.map(item => {
+        const url = safeUrl(item.linkUrl || "#");
+        return `<article class="news-card reveal">
+          <span class="news-date">${escapeHTML(item.date || "Studio news")}</span>
+          <h3>${escapeHTML(item.title || "Studio update")}</h3>
+          <p>${escapeHTML(item.description || "")}</p>
+          ${url ? `<a href="${escapeHTML(url)}" ${isExternalHttp(url) ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(item.linkText || "Read more")} <span aria-hidden="true">↗</span></a>` : ""}
+        </article>`;
+      }).join("");
+    }
+
+    function openGame(id) {
+      const game = CONFIG.games.find(item => item.id === id);
+      if (!game) return;
+      state.activeGame = game;
+      state.previousFocus = document.activeElement;
+      const host = $("#detail-content");
+      const hero = game.heroBackgroundImage || game.coverImage || "";
+      const platforms = (game.platforms || []).join(", ") || "To be announced";
+      const facts = [
+        ["Release", game.releaseDate || "To be announced"],
+        ["Status", statusText(game)],
+        ["Genre", game.genre || "To be announced"],
+        ["Developer", game.developer || "Geislinger Games"],
+        ["Publisher", game.publisher || CONFIG.company.name],
+        ["Platforms", platforms],
+        ["Age rating", game.ageRating || "Not yet rated"],
+        ["Price", game.discount ? `${game.discount} · ${game.price || ""}` : (game.price || "TBA")]
+      ];
+      const factMarkup = facts.map(([label,value]) => `<div class="fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join("");
+      const gallery = (game.screenshotGallery || []).filter(Boolean).slice(0, 9);
+      const links = [];
+      if (game.officialWebsite && safeUrl(game.officialWebsite)) links.push(`<a href="${escapeHTML(safeUrl(game.officialWebsite))}" target="_blank" rel="noopener noreferrer">Official website ↗</a>`);
+      (game.storeLinks || []).forEach(store => {
+        const url = safeUrl(store.url);
+        if (url) links.push(`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(store.name || "Store")} ↗</a>`);
+      });
+      const trailerEmbed = getEmbedUrl(game.trailerUrl);
+      host.innerHTML = `
+        <div class="detail-hero" style="--detail-accent:${escapeHTML(game.accentColor || "var(--accent)")}">
+          ${hero ? `<img src="${escapeHTML(hero)}" alt="" loading="lazy">` : ""}
+          <div class="detail-title-wrap">
+            <span class="eyebrow">${escapeHTML(game.genre || "Geislinger Games")} · ${escapeHTML(statusText(game))}</span>
+            <h2 id="detail-title">${escapeHTML(game.title)}</h2>
+          </div>
+        </div>
+        <div class="detail-body">
+          <p class="detail-summary">${escapeHTML(game.shortDescription || "")}</p>
+          <div class="detail-columns">
+            <div class="detail-description">${escapeHTML(game.fullDescription || game.shortDescription || "")}
+              ${game.placeholder ? '<p><strong>Placeholder entry:</strong> This is sample catalogue content. Replace the details and artwork in CONFIG before presenting this as an announced game.</p>' : ""}
+            </div>
+            <div class="detail-facts">${factMarkup}</div>
+          </div>
+          ${links.length ? `<div class="detail-actions">${links.join("")}</div>` : ""}
+          ${gallery.length ? `<div class="modal-label">Gallery</div><div class="gallery">${gallery.map(src => `<img src="${escapeHTML(src)}" alt="${escapeHTML(game.title)} screenshot" loading="lazy">`).join("")}</div>` : ""}
+          ${trailerEmbed ? `<div class="modal-label">Official trailer</div><iframe class="trailer-frame" src="${escapeHTML(trailerEmbed)}" title="${escapeHTML(game.title)} trailer" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : ""}
+          ${game.systemRequirements ? `<div class="modal-label">System requirements</div><div class="detail-facts">
+            <div class="fact"><span>Minimum</span><strong>${escapeHTML(game.systemRequirements.minimum || "TBA")}</strong></div>
+            <div class="fact"><span>Recommended</span><strong>${escapeHTML(game.systemRequirements.recommended || "TBA")}</strong></div>
+          </div>` : ""}
+        </div>`;
+      $("#detail-backdrop").classList.add("open");
+      $("#detail-backdrop").setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      $("#detail-dialog").focus();
+    }
+
+    function getEmbedUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value);
+        if (url.hostname === "youtu.be") return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(url.pathname.slice(1))}`;
+        if (["www.youtube.com","youtube.com","m.youtube.com"].includes(url.hostname)) {
+          const id = url.searchParams.get("v");
+          if (id) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
+          if (url.pathname.startsWith("/embed/")) return `https://www.youtube-nocookie.com${url.pathname}`;
+        }
+        if (url.hostname === "vimeo.com" || url.hostname === "www.vimeo.com") {
+          const id = url.pathname.split("/").filter(Boolean)[0];
+          if (/^\d+$/.test(id || "")) return `https://player.vimeo.com/video/${id}`;
+        }
+      } catch {}
+      return "";
+    }
+
+    function closeGame() {
+      $("#detail-backdrop").classList.remove("open");
+      $("#detail-backdrop").setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      $("#detail-content").innerHTML = "";
+      if (state.previousFocus && typeof state.previousFocus.focus === "function") state.previousFocus.focus();
+    }
+    $("#detail-close").addEventListener("click", closeGame);
+    $("#detail-backdrop").addEventListener("click", event => { if (event.target === $("#detail-backdrop")) closeGame(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && $("#detail-backdrop").classList.contains("open")) closeGame();
+      if (event.key === "Tab" && $("#detail-backdrop").classList.contains("open")) {
+        const focusable = $$('button, a[href], iframe, [tabindex]:not([tabindex="-1"])', $("#detail-dialog"))
+          .filter(el => !el.disabled && el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+
+    // Search, genre and sorting controls
+    $("#game-search").addEventListener("input", event => { state.search = event.target.value.trim(); renderGames(); });
+    $("#genre-filter").addEventListener("change", event => { state.genre = event.target.value; renderGames(); });
+    $("#sort-games").addEventListener("change", event => { state.sort = event.target.value; renderGames(); });
+
+    // Mobile menu
+    const menuButton = $("#menu-toggle"), mainNav = $("#main-nav");
+    function closeMenu() {
+      mainNav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open menu");
+    }
+    menuButton.addEventListener("click", () => {
+      const open = mainNav.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    mainNav.addEventListener("click", event => { if (event.target.closest("a")) closeMenu(); });
+    window.addEventListener("resize", () => { if (innerWidth > 760) closeMenu(); });
+
+    // Reveal observer with reduced-motion and unsupported-browser fallback.
+    let observer;
+    function observeReveals() {
+      const targets = $$(".reveal:not(.visible)");
+      if (!CONFIG.appearance.enableAnimations || Number(CONFIG.appearance.animationIntensity) === 0 ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+        targets.forEach(el => el.classList.add("visible")); return;
+      }
+      if (!observer) observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
+      }), { threshold: .12 });
+      targets.forEach(el => observer.observe(el));
+    }
+
+    // Initial render
+    applyAppearance();
+    applySectionVisibility();
+    renderBrand();
+    renderNavigation();
+    renderHomepage();
+    renderFeatured();
+    renderFilters();
+    renderGames();
+    renderNews();
+    observeReveals();
+  </script>
+</body>
+</html>
